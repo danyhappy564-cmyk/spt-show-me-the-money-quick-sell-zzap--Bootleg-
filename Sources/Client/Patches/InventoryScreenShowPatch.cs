@@ -1,7 +1,6 @@
 using System.Reflection;
 using EFT.UI;
 using HarmonyLib;
-using SPT.Reflection.Patching;
 using SwiftXP.SPT.Common.EFT;
 using SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client.Data;
 
@@ -15,7 +14,7 @@ public class InventoryScreenShowPatch : ModulePatch
     [PatchPostfix]
 #pragma warning disable CA1707 // Identifiers should not contain underscores
 
-    public static void PatchPostfix(InventoryScreen __instance)
+    public static void PatchPostfix()
 #pragma warning restore CA1707 // Identifiers should not contain underscores
 
     {

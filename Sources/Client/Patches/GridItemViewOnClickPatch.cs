@@ -4,7 +4,6 @@ using System.Reflection;
 using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
 using SwiftXP.SPT.Common.ConfigurationManager;
 using SwiftXP.SPT.Common.EFT;
 using SwiftXP.SPT.Common.Sessions;
@@ -24,7 +23,7 @@ public class GridItemViewOnClickPatch : ModulePatch
     [PatchPrefix]
 #pragma warning disable CA1707 // Identifiers should not contain underscores
 
-    public static bool Prefix(GridItemView __instance, PointerEventData.InputButton button, Vector2 position, bool doubleClick)
+    public static bool Prefix(GridItemView __instance, PointerEventData.InputButton button)
 #pragma warning restore CA1707 // Identifiers should not contain underscores
 
     {

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -107,13 +108,13 @@ public static class BrokerService
                 && (!RagFair.Settings.isOnlyFoundInRaidAllowed || (RagFair.Settings.isOnlyFoundInRaidAllowed && tradeItem.Item.MarkedAsSpawnedInSession))
                 && (tradeItem.TraderPrice is null || tradeItem.FleaPrice.GetComparePriceInRouble() > tradeItem.TraderPrice.GetComparePriceInRouble()))
             {
-                if (result.Any(x => x.ItemTemplateId == tradeItem.Item.TemplateId))
+                if (result.Any(x => x.ItemTemplateId == tradeItem.Item.StringTemplateId))
                 {
-                    result.First(x => x.ItemTemplateId == tradeItem.Item.TemplateId).TradeItems.Add(tradeItem);
+                    result.First(x => x.ItemTemplateId == tradeItem.Item.StringTemplateId).TradeItems.Add(tradeItem);
                 }
                 else if (Data.PluginContextDataHolder.Current.Configuration!.AllowAnyNumberOfFleaOffers.IsEnabled() || currentOffersCount < maxOffersCount)
                 {
-                    result.Add(new(tradeItem.Item.TemplateId, tradeItem.FleaPrice!.SingleObjectPrice, tradeItem));
+                    result.Add(new(tradeItem.Item.StringTemplateId, tradeItem.FleaPrice!.SingleObjectPrice, tradeItem));
                     ++currentOffersCount;
                 }
             }
@@ -158,18 +159,17 @@ public static class BrokerService
         return result;
     }
 
+#pragma warning disable P5017 // the arrays below are only read (sent to the server), nothing comes back through them
     private static void SellItemsToTrader(string traderId, TradeItem[] tradeItems)
     {
-        Trader trader = ((ITradingSession)SptSession.Session).GetTrader(traderId);
+        int totalPrice = tradeItems.Sum(x => x.TraderPrice!.TotalPrice ?? x.TraderPrice!.SingleObjectPrice * x.Item.StackObjectsCount);
+        TradingItemReference[] tradingItemReferences = [.. tradeItems.Select(x => new TradingItemReference(x.Item, x.Item.StackObjectsCount, 0))];
 
-        int totalPrice = tradeItems.Sum(x => x.TraderPrice!.TotalPrice ?? trader.GetUserItemPrice(x.Item)!.Value.Amount);
-        TradingItemReference[] tradingItemReferences = [.. tradeItems.Select(x => new TradingItemReference { Item = x.Item, Count = x.Item.StackObjectsCount })];
-
-        ((ITradingSession)SptSession.Session).ConfirmSell(
+        SptSession.Session.ConfirmSell(
             traderId,
             tradingItemReferences,
             totalPrice,
-            new Callback(result => { })
+            new Action<IResult>(_ => { })
         );
     }
 
@@ -187,10 +187,11 @@ public static class BrokerService
             false,
             itemIds,
             requirements,
-            () => { }
+            new Action(() => { })
         );
     }
 
+#pragma warning restore P5017
     private static void GetFleaSlotsForUser(out int currentOffersCount, out int maxOffersCount)
     {
         currentOffersCount = SptSession.Session.RagFair.MyOffersCount;

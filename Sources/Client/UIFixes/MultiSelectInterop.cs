@@ -1,5 +1,5 @@
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
@@ -39,7 +39,7 @@ namespace UIFixesInterop
     internal static class MultiSelect
     {
 #pragma warning disable IDE1006 // Naming Styles
-        private static readonly Version RequiredVersion = new Version(2, 5);
+        private static readonly SemanticVersioning.Version RequiredVersion = new(2, 5, 0);
 #pragma warning restore IDE1006 // Naming Styles
 
 #pragma warning disable IDE1006 // Naming Styles
@@ -142,7 +142,7 @@ namespace UIFixesInterop
         {
             if (!UIFixesLoaded.HasValue)
             {
-                bool present = Chainloader.PluginInfos.TryGetValue("com.tyfon.uifixes", out PluginInfo pluginInfo);
+                bool present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out PluginInfo pluginInfo);
                 UIFixesLoaded = present && pluginInfo.Metadata.Version >= RequiredVersion;
 
                 if (UIFixesLoaded.Value)

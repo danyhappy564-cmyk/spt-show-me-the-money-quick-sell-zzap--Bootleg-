@@ -1,122 +1,34 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\Spt50\Spt50.Client.props" />
+
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
     <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <Version>2.4.0</Version>
-
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
-
     <AssemblyName>SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client</AssemblyName>
     <Product>Show Me The Money - Quick Sell</Product>
-    <RestoreAdditionalProjectSources>
-      https://api.nuget.org/v3/index.json;
-      https://nuget.bepinex.dev/v3/index.json
-    </RestoreAdditionalProjectSources>
     <RootNamespace>SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client</RootNamespace>
-    <OutputType>Library</OutputType>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <AnalysisLevel>latest-Recommended</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <LicenseToolPath>$(HOME)/.dotnet/tools/dotnet-project-licenses</LicenseToolPath>
-    <LicenseToolPath Condition="'$(OS)' == 'Windows_NT'">
-      $(UserProfile)\.dotnet\tools\dotnet-project-licenses.exe</LicenseToolPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BepInEx.Core" Version="5.*" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
-    <PackageReference Include="UnityEngine.Modules" Version="2022.3.43" IncludeAssets="compile" />
+    <Reference Include="$(ShowMeTheMoneyPluginPath)\SwiftXP.SPT.ShowMeTheMoney.Client.dll" Private="false" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <!--
-      Show Me The Money is referenced from the INSTALLED plugin, not from a sibling clone's bin
-      folder. Upstream's path assumes this repository sits next to a clone named exactly
-      "spt-show-me-the-money" that has been built in Release, which is not true for a clone in any
-      other folder - and when it is wrong the reference silently fails to resolve. Show Me The
-      Money's own build copies itself into the install, so: build that first, then build this.
-    -->
-    <ShowMeTheMoneyPluginPath Condition="'$(ShowMeTheMoneyPluginPath)' == ''">$(SptRoot)\BepInEx\plugins\com.swiftxp.spt.showmethemoney</ShowMeTheMoneyPluginPath>
-  </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="$(ShowMeTheMoneyPluginPath)\SwiftXP.SPT.ShowMeTheMoney.Client.dll" Private="false" />
-
-    <Reference Include="$(SptBepInEx)\core\0Harmony.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Assembly-CSharp.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\core\BepInEx.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Comfort.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Sirenix.Serialization.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\plugins\spt\spt-common.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\plugins\spt\spt-reflection.dll" Private="false" />
-    <Reference Include="$(SptManaged)\UnityEngine.UI.dll" Private="false" />
-    <Reference Include="$(SptManaged)\UnityEngine.CoreModule.dll" Private="false" />
+    <Compile Include="..\..\Spt50\*.cs" LinkBase="Spt50" />
   </ItemGroup>
 
-  <!-- Drop the built plugin straight into the install, so no file has to be copied by hand. -->
-  <Target Name="CopyToSPT" AfterTargets="AfterBuild" Condition="Exists('$(SptRoot)')">
-    <MakeDir Directories="$(SptRoot)\BepInEx\plugins\com.swiftxp.spt.showmethemoney.quicksell" />
-    <Copy SourceFiles="$(TargetPath)"
-      DestinationFolder="$(SptRoot)\BepInEx\plugins\com.swiftxp.spt.showmethemoney.quicksell" />
-  </Target>
-
-  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
-  </ItemGroup>
-
-  <Target Name="GenerateLicenseFile" AfterTargets="Publish">
-    <Message Text="Generating license file..." Importance="high" />
-
-    <Exec
-      Command="$(LicenseToolPath) --input &quot;$(MSBuildProjectFullPath)&quot; --output --outfile &quot;$(PublishDir)SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client.LICENSES.txt&quot;"
-      EnvironmentVariables="DOTNET_ROLL_FORWARD=Major"
-      ConsoleToMSBuild="true"
-      IgnoreExitCode="false" />
-
-    <Message Text="License file generated." Importance="high" />
-  </Target>
-
-  <Target Name="CopyToPublishFolder" AfterTargets="GenerateLicenseFile">
-    <Message Text="Copying published files to /Publish folder..." Importance="high" />
-
-    <ItemGroup>
-      <PublishedFiles Include="$(PublishDir)SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client.dll" />
-      <PublishedFiles Include="$(PublishDir)SwiftXP.SPT.ShowMeTheMoney.QuickSell.Client.LICENSES.txt" />
-    </ItemGroup>
-
-    <Copy SourceFiles="@(PublishedFiles)"
-      DestinationFolder="$(MSBuildProjectDirectory)/../../Publish/BepInEx/plugins/com.swiftxp.spt.showmethemoney.quicksell" />
-  </Target>
-
-  <!--
-    Rule 2-2: every Release build also drops a ready-to-ship archive in release/.
-    Skip with -p:SkipPackage=true.
-  -->
-  <Target Name="PackageRelease" AfterTargets="Build"
-          Condition="'$(Configuration)' == 'Release' AND '$(SkipPackage)' != 'true'">
+  <!-- A Release build drops one ready-to-ship archive in release/. Skip with -p:SkipPackage=true. -->
+  <Target Name="PackageRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' AND '$(SkipPackage)' != 'true'">
     <PropertyGroup>
-      <PackageStageDir>$(IntermediateOutputPath)package\</PackageStageDir>
-      <PackageZipDir>$(MSBuildThisFileDirectory)release\</PackageZipDir>
-      <PackageZipPath>$(PackageZipDir)$(AssemblyName)-$(Version).zip</PackageZipPath>
+      <Stage>$(MSBuildThisFileDirectory)obj\package\</Stage>
+      <ZipDir>$(MSBuildThisFileDirectory)..\..\release\</ZipDir>
     </PropertyGroup>
-    <ItemGroup>
-      <PackageFiles Include="$(OutputPath)**\*" Exclude="$(OutputPath)**\*.pdb;$(OutputPath)**\*.deps.json" />
-    </ItemGroup>
-    <RemoveDir Directories="$(PackageStageDir)" />
-    <Copy SourceFiles="@(PackageFiles)"
-          DestinationFiles="@(PackageFiles->'$(PackageStageDir)%(RecursiveDir)%(Filename)%(Extension)')" />
-    <MakeDir Directories="$(PackageZipDir)" />
-    <Delete Files="$(PackageZipPath)" />
-    <ZipDirectory SourceDirectory="$(PackageStageDir)" DestinationFile="$(PackageZipPath)" Overwrite="true" />
-    <Message Text="Packaged $(PackageZipPath)" Importance="high" />
+    <RemoveDir Directories="$(Stage)" />
+    <Copy SourceFiles="$(TargetPath);..\..\LICENSE.md" DestinationFolder="$(Stage)BepInEx\plugins\com.swiftxp.spt.showmethemoney.quicksell" />
+    <MakeDir Directories="$(ZipDir)" />
+    <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="$(ZipDir)ShowMeTheMoney-QuickSell-$(Version).zip" Overwrite="true" />
+    <Message Text="Packaged $(ZipDir)ShowMeTheMoney-QuickSell-$(Version).zip" Importance="high" />
   </Target>
 
 </Project>

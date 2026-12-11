@@ -1,6 +1,5 @@
 <Project>
   <PropertyGroup>
-    <!-- Path to your SPT 4.1 install (the folder that contains EscapeFromTarkov.exe). -->
-    <SptRoot>C:\Path\To\SPT</SptRoot>
+    <ShowMeTheMoneyPluginPath>C:\path\to\show-me-the-money\Sources\Client\bin\Release</ShowMeTheMoneyPluginPath>
   </PropertyGroup>
 </Project>
