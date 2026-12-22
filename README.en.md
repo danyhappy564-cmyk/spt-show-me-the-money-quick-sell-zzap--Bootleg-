@@ -31,6 +31,8 @@ Hold a key and click an item to sell it on the spot. An add-on for Show Me The M
 
 **Built for SPT 5.0** · **Needs Show Me The Money 3.0.0**
 
+On SPT 4.1, use the [previous release (fix1)](https://github.com/danyhappy564-cmyk/spt-show-me-the-money-quick-sell-zzap--Bootleg-/releases/tag/fix1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/spt-show-me-the-money-quick-sell-zzap--Bootleg-/tree/refs/heads/4.1).
+
 Original: [swiftxp-hub/spt-show-me-the-money-quick-sell](https://github.com/swiftxp-hub/spt-show-me-the-money-quick-sell)
 
 ## How to use
